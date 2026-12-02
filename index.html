@@ -498,7 +498,7 @@
         <div class="game-layout">
           <aside class="game__panel">
             <h3>How to play</h3>
-            <p>Click or tap the objects falling from the trees. Litter gives you points, while animals and plants are off limits.</p>
+            <p>Click or tap the objects falling from the trees. Litter gives you points, while animals and plants are off limits. You have 30 seconds – the more litter you pick up, the greener the forest becomes!</p>
 
             <div class="hud">
               <div class="hud__item">
@@ -509,11 +509,22 @@
                 <span class="hud__label">Lives</span>
                 <span class="hud__value" id="gameLives">❤❤❤</span>
               </div>
+              <div class="hud__item">
+                <span class="hud__label">Time</span>
+                <span class="hud__value" id="gameTime">30s</span>
+              </div>
+              <div class="hud__item">
+                <span class="hud__label">Best</span>
+                <span class="hud__value" id="gameBest">0</span>
+              </div>
             </div>
 
             <ul class="legend">
               <li><span>🧴 🥫 🛞 🛍️</span> litter → <strong>+10 points</strong></li>
               <li><span>🦔 🍄 🌰 🐝 🌸</span> nature → <strong>−1 life</strong></li>
+              <li><span>☢️</span> toxic waste → <strong>+30 points</strong></li>
+              <li><span>⏱️</span> stopwatch → <strong>+5 seconds</strong></li>
+              <li><span>💚</span> green heart → <strong>+1 life</strong></li>
             </ul>
 
             <button class="btn btn--primary" id="gameStart" style="width:100%;">Start game</button>
@@ -521,11 +532,14 @@
 
           <div class="game__stage-wrap">
             <div class="game__stage" id="gameStage" aria-label="Forest Cleaner play area">
+              <div class="game__smog" aria-hidden="true"></div>
+              <div class="game__bloom" aria-hidden="true">🌳 🌸 🦋 🌲 🌼 🐦 🌳 🌷 🦋 🌲</div>
               <div class="game__ground" aria-hidden="true"></div>
+              <div class="game__litter" aria-hidden="true">🥤 🧴 🛍️ 🥫 🚬 🧃 🛞 🥤 🛍️</div>
               <div class="game__overlay" id="gameOverlay">
                 <div class="game__overlay-inner">
                   <h3 id="overlayTitle">Forest Cleaner</h3>
-                  <p id="overlayText">Pick up 3 pieces of litter and keep all three lives. Ready?</p>
+                  <p id="overlayText">Clean the polluted forest in 30 seconds and keep your three lives. Ready?</p>
                   <button class="btn btn--primary" id="gameOverlayBtn">Start game</button>
                   <span class="tip" id="gameTip" hidden></span>
                 </div>

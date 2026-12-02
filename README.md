@@ -21,14 +21,16 @@ In `index.html`, find `VIDEO_ID_DIJAK_A` and `VIDEO_ID_DIJAK_B` and replace them
 ## Forest Cleanup Challenge game
 
 1. Click **Start Game**.
-2. Click litter (🧴 🥫 🛞 🛍️) to collect it and earn 10 points.
+2. Click litter (🧴 🥫 🛞 🛍️) to collect it and earn 10 points. Toxic waste (☢️) is worth 30 points.
 3. Avoid clicking plants and animals (🦔 🍄 🌰 🐝 🌸), or you will lose one life.
-4. The game ends after 30 seconds or when all three lives are lost. Your score and an eco tip will appear.
-5. Click **Play Again** to start a new round.
+4. Bonus items: ⏱️ adds 5 seconds, 💚 gives back a lost life.
+5. The more litter you collect, the cleaner and greener the forest becomes.
+6. The game ends after 30 seconds or when all three lives are lost. Your score, your best score (saved in the browser) and an eco tip will appear.
+7. Click **Play Again** to start a new round.
 
 ## Who does what?
 
-- **Student A – The Beauty of Nature:** introduction to SDG 15, the importance of forests and meadows, and the first six photos (forest path, old tree, bee, forest bird, flowering meadow, forest stream).
+- **Student A – The Beauty of Nature:** introduction to SDG 15, the importance of forests and meadows, and the first six photos (autumn forest stream, spindle tree fruits, common polypody fern, mossy tree stump, dandelion, ivy-covered tree).
 - **Student B – Threats and Solutions:** description of environmental challenges and possible solutions, plus the other six photos (litter, cleared forest, Japanese knotweed, insect hotel, bird nesting box, forest nature trail).
 - **Together:** website design, gallery, videos, game, and conclusion. Authors: Student A and Student B – COIL Project.
 

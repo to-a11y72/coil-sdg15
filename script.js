@@ -256,6 +256,18 @@
   var scoreOutput = document.getElementById("gameScore");
   var livesOutput = document.getElementById("gameLives");
   var tipOutput = document.getElementById("gameTip");
+  var timeOutput = document.getElementById("gameTime");
+  var bestOutput = document.getElementById("gameBest");
+
+  var GAME_SECONDS = 30;
+  var MAX_LIVES = 3;
+  var CLEAN_TARGET = 25; // litter pieces needed for a fully green forest
+  var BEST_KEY = "forestCleanerBest";
+  var SPECIALS = [
+    { emoji: "⏱️", kind: "time" },
+    { emoji: "💚", kind: "life" },
+    { emoji: "☢️", kind: "toxic" }
+  ];
 
   var TRASH = ["🧴", "🥫", "🛞", "🛍️"];
   var NATURE = ["🦔", "🍄", "🌰", "🐝", "🌸"];
@@ -278,6 +290,31 @@
   var lastTime = 0;
   var elapsed = 0;
   var spawnAccumulator = 0;
+  var timeLeft = GAME_SECONDS;
+  var collected = 0;
+  var best = readBest();
+
+  function readBest() {
+    try {
+      return parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function saveBest(value) {
+    try {
+      window.localStorage.setItem(BEST_KEY, String(value));
+    } catch (e) {
+      /* storage unavailable – keep the record for this visit only */
+    }
+  }
+
+  function updateForest() {
+    if (!stage) return;
+    var clean = Math.min(collected / CLEAN_TARGET, 1);
+    stage.style.setProperty("--clean", clean.toFixed(3));
+  }
 
   function hearts(value) {
     if (value <= 0) return "—";
@@ -287,6 +324,8 @@
   function updateHud() {
     if (scoreOutput) scoreOutput.textContent = score;
     if (livesOutput) livesOutput.textContent = hearts(lives);
+    if (timeOutput) timeOutput.textContent = Math.ceil(Math.max(timeLeft, 0)) + "s";
+    if (bestOutput) bestOutput.textContent = best;
   }
 
   function clearItems() {
@@ -304,12 +343,23 @@
 
   function spawnItem() {
     if (!stage) return;
-    var isTrash = Math.random() < 0.55;
-    var pool = isTrash ? TRASH : NATURE;
-    var emoji = pool[Math.floor(Math.random() * pool.length)];
+    var roll = Math.random();
+    var kind;
+    var emoji;
+    if (roll < 0.1) {
+      var special = SPECIALS[Math.floor(Math.random() * SPECIALS.length)];
+      kind = special.kind;
+      emoji = special.emoji;
+    } else if (roll < 0.6) {
+      kind = "trash";
+      emoji = TRASH[Math.floor(Math.random() * TRASH.length)];
+    } else {
+      kind = "nature";
+      emoji = NATURE[Math.floor(Math.random() * NATURE.length)];
+    }
 
     var el = document.createElement("span");
-    el.className = "falling-item";
+    el.className = "falling-item" + (kind !== "trash" && kind !== "nature" ? " falling-item--special" : "");
     el.textContent = emoji;
 
     var width = stage.clientWidth || 600;
@@ -323,7 +373,7 @@
       x: x,
       y: -60,
       speed: 95 + Math.random() * 70 + elapsed * 5,
-      kind: isTrash ? "trash" : "nature",
+      kind: kind,
       alive: true
     };
 
@@ -362,7 +412,25 @@
 
     if (item.kind === "trash") {
       score += 10;
+      collected += 1;
+      updateForest();
       floatText(item.x, item.y + 20, "+10", "plus");
+    } else if (item.kind === "toxic") {
+      score += 30;
+      collected += 2;
+      updateForest();
+      floatText(item.x, item.y + 20, "+30 ☢️", "plus");
+    } else if (item.kind === "time") {
+      timeLeft += 5;
+      floatText(item.x, item.y + 20, "+5 s", "bonus");
+    } else if (item.kind === "life") {
+      if (lives < MAX_LIVES) {
+        lives += 1;
+        floatText(item.x, item.y + 20, "+1 ❤", "bonus");
+      } else {
+        score += 10;
+        floatText(item.x, item.y + 20, "+10", "plus");
+      }
     } else {
       lives -= 1;
       floatText(item.x, item.y + 20, "−1 ❤", "minus");
@@ -382,6 +450,14 @@
     lastTime = timestamp;
     elapsed += delta;
     spawnAccumulator += delta * 1000;
+    timeLeft -= delta;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      updateHud();
+      endGame();
+      return;
+    }
+    if (timeOutput) timeOutput.textContent = Math.ceil(timeLeft) + "s";
 
     var interval = Math.max(390, 820 - elapsed * 14);
     if (spawnAccumulator >= interval) {
@@ -412,10 +488,18 @@
     rafId = null;
     clearItems();
 
-    if (overlayTitle) overlayTitle.textContent = "Game over!";
+    var newRecord = score > best;
+    if (newRecord) {
+      best = score;
+      saveBest(best);
+    }
+    updateHud();
+
+    if (overlayTitle) overlayTitle.textContent = newRecord ? "New record! 🏆" : (timeLeft <= 0 ? "Time's up!" : "Game over!");
     if (overlayText) {
       overlayText.textContent =
-        "You scored " + score + " points. The forest thanks you for every piece of litter you picked up.";
+        "You scored " + score + " points (best: " + best + "). You picked up " + collected +
+        " pieces of litter – the forest thanks you!";
     }
     if (tipOutput) {
       tipOutput.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
@@ -432,8 +516,11 @@
     clearItems();
     running = true;
     score = 0;
-    lives = 3;
+    lives = MAX_LIVES;
     elapsed = 0;
+    timeLeft = GAME_SECONDS;
+    collected = 0;
+    updateForest();
     spawnAccumulator = 0;
     lastTime = window.performance.now();
     updateHud();
@@ -445,6 +532,9 @@
     if (rafId) window.cancelAnimationFrame(rafId);
     rafId = window.requestAnimationFrame(tick);
   }
+
+  updateHud();
+  updateForest();
 
   if (startButton) startButton.addEventListener("click", startGame);
   if (overlayButton) overlayButton.addEventListener("click", startGame);
